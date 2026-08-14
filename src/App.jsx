@@ -385,17 +385,18 @@ export default function App() {
       ctx.drawImage(img, drawX, drawY + scaledYOffset, drawW, drawH);
       ctx.restore();
 
-      // Step 5: Draw iOS Header UI inside Card
-      const mockupScale = cardWidth / 280;
+      // Step 5: Draw iOS Header & Lockscreen UI inside Card (100% Proportional to 400px Preview Base)
+      // The preview stage base width is 400px. In 1200px export, exportBaseScale is exactly 3.0.
+      const exportBaseScale = exportWidth / 400;
       
-      // 5a. Dynamic Island (Accurate compact iOS proportion)
+      // 5a. Dynamic Island (Accurate compact iOS proportion matching preview)
       if (showIsland) {
         ctx.fillStyle = '#000000';
-        const islandW = 74 * mockupScale;
-        const islandH = 20 * mockupScale;
+        const islandW = 68 * exportBaseScale;
+        const islandH = 18 * exportBaseScale;
         const islandX = cardX + (cardWidth - islandW) / 2;
-        const islandY = cardY + 14 * mockupScale;
-        const islandRadius = 10 * mockupScale;
+        const islandY = cardY + 10 * exportBaseScale;
+        const islandRadius = 9 * exportBaseScale;
         
         ctx.beginPath();
         drawRoundedRectPath(ctx, islandX, islandY, islandW, islandH, islandRadius);
@@ -404,56 +405,57 @@ export default function App() {
         // Camera Lens reflection
         ctx.fillStyle = '#090912';
         ctx.beginPath();
-        ctx.arc(islandX + 11 * mockupScale, islandY + 10 * mockupScale, 3.2 * mockupScale, 0, Math.PI * 2);
+        ctx.arc(islandX + 11 * exportBaseScale, islandY + 9 * exportBaseScale, 3.2 * exportBaseScale, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = '#121226';
         ctx.beginPath();
-        ctx.arc(islandX + 11 * mockupScale, islandY + 10 * mockupScale, 1.2 * mockupScale, 0, Math.PI * 2);
+        ctx.arc(islandX + 11 * exportBaseScale, islandY + 9 * exportBaseScale, 1.2 * exportBaseScale, 0, Math.PI * 2);
         ctx.fill();
 
         // Sensor dot
         ctx.fillStyle = '#0c0c16';
         ctx.beginPath();
-        ctx.arc(islandX + islandW - 12 * mockupScale, islandY + 10 * mockupScale, 2.6 * mockupScale, 0, Math.PI * 2);
+        ctx.arc(islandX + islandW - 11 * exportBaseScale, islandY + 9 * exportBaseScale, 2.5 * exportBaseScale, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // 5b. Status Bar Icons (Mathematically spaced, Shifted comfortably to the left)
+      // 5b. Status Bar Icons (Mathematically aligned with preview)
       if (showStatusBar) {
         ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
-        const rightPadding = 24 * mockupScale; // Shifted left away from curve
-        const statY = cardY + 20 * mockupScale;
+        const rightPadding = 22 * exportBaseScale;
+        const statY = cardY + 10 * exportBaseScale;
 
         // 1. Battery (Rightmost)
-        const batW = 18 * mockupScale;
-        const batH = 9.5 * mockupScale;
+        const batW = 16 * exportBaseScale;
+        const batH = 9 * exportBaseScale;
         const batX = cardX + cardWidth - rightPadding - batW;
+        const batY = statY + 5.5 * exportBaseScale;
         
         // Battery outer shell
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
-        ctx.lineWidth = 1.2 * mockupScale;
+        ctx.lineWidth = 1.2 * exportBaseScale;
         ctx.beginPath();
-        drawRoundedRectPath(ctx, batX, statY, batW, batH, 2.5 * mockupScale);
+        drawRoundedRectPath(ctx, batX, batY, batW, batH, 2.4 * exportBaseScale);
         ctx.stroke();
 
         // Battery inside filled body
         ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
         ctx.beginPath();
-        drawRoundedRectPath(ctx, batX + 1.8 * mockupScale, statY + 1.8 * mockupScale, (batW - 3.6 * mockupScale) * 0.85, batH - 3.6 * mockupScale, 1.4 * mockupScale);
+        drawRoundedRectPath(ctx, batX + 1.8 * exportBaseScale, batY + 1.8 * exportBaseScale, (batW - 3.6 * exportBaseScale) * 0.85, batH - 3.6 * exportBaseScale, 1.3 * exportBaseScale);
         ctx.fill();
 
         // Battery tip/nipple
-        ctx.fillRect(batX + batW + 0.4 * mockupScale, statY + 3.0 * mockupScale, 1.2 * mockupScale, 3.5 * mockupScale);
+        ctx.fillRect(batX + batW + 0.4 * exportBaseScale, batY + 2.8 * exportBaseScale, 1.2 * exportBaseScale, 3.4 * exportBaseScale);
 
-        // 2. WiFi Icon (Centered to the left of battery with 6px gap)
-        const wifiRadius = 7.5 * mockupScale;
-        const iconGap = 6 * mockupScale;
+        // 2. WiFi Icon (Centered to the left of battery with 5px gap)
+        const wifiRadius = 6.5 * exportBaseScale;
+        const iconGap = 5 * exportBaseScale;
         const wifiCenterX = batX - iconGap - wifiRadius;
-        const wifiBaseY = statY + 8.5 * mockupScale;
+        const wifiBaseY = statY + 14 * exportBaseScale;
 
         ctx.save();
-        ctx.lineWidth = 1.3 * mockupScale;
+        ctx.lineWidth = 1.3 * exportBaseScale;
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
         ctx.lineCap = 'round';
         
@@ -464,66 +466,69 @@ export default function App() {
         
         // Middle arc
         ctx.beginPath();
-        ctx.arc(wifiCenterX, wifiBaseY, 4.8 * mockupScale, -Math.PI * 0.75, -Math.PI * 0.25);
+        ctx.arc(wifiCenterX, wifiBaseY, 4.2 * exportBaseScale, -Math.PI * 0.75, -Math.PI * 0.25);
         ctx.stroke();
         
         // Bottom dot
         ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
         ctx.beginPath();
-        ctx.arc(wifiCenterX, wifiBaseY, 1.4 * mockupScale, 0, Math.PI * 2);
+        ctx.arc(wifiCenterX, wifiBaseY, 1.3 * exportBaseScale, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
         // 3. Signal Icon (To the left of WiFi left bounding edge)
-        // WiFi left extent is wifiCenterX - wifiRadius * cos(45deg) ~ wifiCenterX - 5.3 * mockupScale
-        const wifiLeftEdge = wifiCenterX - 5.5 * mockupScale;
-        const sigBarW = 2.0 * mockupScale;
-        const sigBarGap = 1.5 * mockupScale;
+        const wifiLeftEdge = wifiCenterX - 4.8 * exportBaseScale;
+        const sigBarW = 1.8 * exportBaseScale;
+        const sigBarGap = 1.3 * exportBaseScale;
         const sigTotalW = 4 * sigBarW + 3 * sigBarGap;
         const sigStartX = wifiLeftEdge - iconGap - sigTotalW;
 
         ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
         for (let i = 0; i < 4; i++) {
-          const h = (3.2 + i * 2.0) * mockupScale;
+          const h = (3.2 + i * 2.0) * exportBaseScale;
           const x = sigStartX + i * (sigBarW + sigBarGap);
-          const y = statY + 8.5 * mockupScale - h;
+          const y = statY + 14 * exportBaseScale - h;
           ctx.beginPath();
-          drawRoundedRectPath(ctx, x, y, sigBarW, h, 0.8 * mockupScale);
+          drawRoundedRectPath(ctx, x, y, sigBarW, h, 0.8 * exportBaseScale);
           ctx.fill();
         }
       }
 
-      // 5c. Lockscreen Texts
+      // 5c. Lockscreen Texts (1:1 Proportional to Preview)
       ctx.fillStyle = textColor || '#C26747';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       
       const safeDateFontSize = Number(dateFontSize) || 16;
-      const computedDateSize = safeDateFontSize * mockupScale * 0.9;
+      const computedDateSize = safeDateFontSize * exportBaseScale;
       ctx.font = `500 ${computedDateSize}px "Noto Sans SC", "Plus Jakarta Sans", sans-serif`;
-      ctx.fillText(date, cardX + cardWidth / 2, cardY + 52 * mockupScale);
+      // Date vertical position matching top-ui padding + status-bar + margin
+      const dateCenterY = cardY + (36 + safeDateFontSize * 0.5) * exportBaseScale;
+      ctx.fillText(date, cardX + cardWidth / 2, dateCenterY);
 
       const safeTimeFontSize = Number(timeFontSize) || 80;
-      const computedTimeSize = safeTimeFontSize * mockupScale * 0.92;
+      const computedTimeSize = safeTimeFontSize * exportBaseScale;
       ctx.font = `${timeFontWeight} ${computedTimeSize}px "Fredoka", "Plus Jakarta Sans", sans-serif`;
-      ctx.fillText(time, cardX + cardWidth / 2, cardY + 102 * mockupScale);
+      // Time vertical position matching date + gap + time center
+      const timeCenterY = cardY + (36 + safeDateFontSize + 1 + safeTimeFontSize * 0.44) * exportBaseScale;
+      ctx.fillText(time, cardX + cardWidth / 2, timeCenterY);
 
-      // 5d. Bottom UI
-      const bottomY = cardY + cardHeight - 18 * mockupScale;
+      // 5d. Bottom UI (Matching Preview 1:1)
+      const homeH = 3.5 * exportBaseScale;
+      const homeY = cardY + cardHeight - (10 + homeH) * exportBaseScale;
 
       // Home Indicator
       ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-      const homeW = 96 * mockupScale;
-      const homeH = 3.5 * mockupScale;
+      const homeW = 96 * exportBaseScale;
       ctx.beginPath();
-      drawRoundedRectPath(ctx, cardX + (cardWidth - homeW) / 2, bottomY, homeW, homeH, 1.8 * mockupScale);
+      drawRoundedRectPath(ctx, cardX + (cardWidth - homeW) / 2, homeY, homeW, homeH, 1.8 * exportBaseScale);
       ctx.fill();
 
       // Shortcut buttons: Official iOS Flashlight & Camera Vector Rendering
       if (showBottomButtons) {
-        const btnRadius = 18 * mockupScale;
-        const btnPadding = 18 * mockupScale;
-        const btnY = bottomY - 26 * mockupScale;
+        const btnRadius = 19 * exportBaseScale;
+        const btnPadding = 18 * exportBaseScale;
+        const btnY = homeY - (10 + btnRadius) * exportBaseScale;
 
         // Flashlight Button Base Circle
         const flashX = cardX + btnPadding + btnRadius;
@@ -538,7 +543,7 @@ export default function App() {
         // Flashlight Official Vector Icon
         ctx.save();
         ctx.translate(flashX, btnY);
-        const iconScale = (17 / 24) * (mockupScale * 0.95);
+        const iconScale = (17 / 24) * exportBaseScale;
         ctx.scale(iconScale, iconScale);
         ctx.translate(-12, -12); // Center in 24x24 box
         ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
