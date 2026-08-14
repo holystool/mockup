@@ -1,16 +1,66 @@
-# React + Vite
+# Simple iPhone Mockup
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+> 极简风格 iPhone 锁屏效果图生成器。一键上传手机壁纸，自动生成 3:4 竖屏美化图并导出超清 PNG。
 
-Currently, two official plugins are available:
+![Simple iPhone Mockup 界面预览](./screenshot.png)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## ✨ 核心特性
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- 📱 **真实还原 iOS 锁屏美学**：
+  - 无边框纯净 iPhone 锁屏卡片设计，复刻灵动岛、信号/WiFi/电池状态栏及底部手电筒/相机快捷按键。
+- 🎨 **智能背景高斯模糊**：
+  - 自动提取上传的壁纸作为画幅背景并进行柔和模糊处理，支持模糊半径、亮度与白润漫反射遮罩调节。
+- ✨ **智能色彩匹配**：
+  - 自动分析壁纸顶部的色彩与明度，智能匹配最协调的文字颜色（米白/浅色壁纸匹配经典咖啡红褐，暗色壁纸匹配象牙白）。
+- 🛠️ **丰富的参数自定义**：
+  - **时间与日期**：自定文本内容、时间字号、日期字号与字重粗细，支持一键同步当前系统时间。
+  - **样机与阴影**：样机显示大小占比（45%~75%）、阴影羽化、垂直偏移、浓度与圆角微调。
+  - **壁纸微调**：支持样机内部壁纸的缩放（1.0x~1.8x）与垂直位置微调（-150px~150px）。
+  - **开关控件**：灵动岛、状态栏、底部快捷键均可独立开启或隐藏。
+- 💾 **个性化设置持久化**：
+  - 点击“保存设置”即可将当前所有调节参数保存到浏览器本地，下次打开自动加载应用。
+- 🖼️ **3:4 超清 PNG 导出**：
+  - 内置高性能原生 Canvas 渲染引擎，一键导出 1200 × 1600 高保真 3:4 竖屏 PNG 图片，纯自然高斯弥散落影，边缘干净柔和。
 
-## Expanding the Oxlint configuration
+---
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## 🚀 快速上手
+
+### 运行环境
+- Node.js 18+
+- npm / pnpm / yarn
+
+### 安装依赖
+```bash
+npm install
+```
+
+### 启动本地开发服务
+```bash
+npm run dev
+```
+启动后在浏览器打开 [http://127.0.0.1:5173/](http://127.0.0.1:5173/) 即可使用。
+
+### 构建生产包
+```bash
+npm run build
+```
+
+---
+
+## 🛠️ 技术栈
+
+- **前端框架**：React 19
+- **构建工具**：Vite 8
+- **图标系统**：Lucide React + iOS SF Symbols 原生重绘
+- **样式与布局**：Vanilla CSS 纯原生样式系统
+- **图像生成**：原生 HTML5 2D Canvas 渲染引擎
+- **动画与特效**：Canvas Confetti
+
+---
+
+## 📄 开源许可
+
+本项目采用 [MIT License](LICENSE) 开源。
