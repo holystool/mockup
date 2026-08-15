@@ -126,7 +126,7 @@ const PhoneMockup = forwardRef(({
           </div>
 
           {/* Date & Time Text Box */}
-          <div className="date-time-block" style={{ marginTop: '6px' }}>
+          <div className="date-time-block" style={{ marginTop: '18px' }}>
             {/* Lockscreen Date */}
             <div 
               className="lockscreen-date"
@@ -145,7 +145,7 @@ const PhoneMockup = forwardRef(({
                 color: textColor,
                 fontSize: `${timeFontSize}px`,
                 fontWeight: timeFontWeight,
-                marginTop: '1px'
+                marginTop: '5px'
               }}
             >
               {time}
@@ -154,9 +154,9 @@ const PhoneMockup = forwardRef(({
         </div>
 
         {/* Bottom Actions: Apple SF Symbols Official-Grade Flashlight & Camera */}
-        <div className="mockup-bottom-ui" style={{ paddingBottom: '10px', paddingLeft: '18px', paddingRight: '18px' }}>
+        <div className="mockup-bottom-ui" style={{ paddingBottom: '8px', paddingLeft: '18px', paddingRight: '18px' }}>
           {showBottomButtons && (
-            <div className="bottom-buttons" style={{ marginBottom: '10px' }}>
+            <div className="bottom-buttons" style={{ marginBottom: '8px' }}>
               {/* Official-Grade iOS Flashlight Button */}
               <div 
                 className="shortcut-btn"
