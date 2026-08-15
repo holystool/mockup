@@ -188,7 +188,74 @@ export default function App() {
     showToastMessage('已恢复为初始默认参数');
   };
 
-  // Smart wallpaper color matcher
+// RGB to HSL helper
+const rgbToHsl = (r, g, b) => {
+  r /= 255;
+  g /= 255;
+  b /= 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  let h = 0, s = 0;
+  const l = (max + min) / 2;
+
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    switch (max) {
+      case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+      case g: h = (b - r) / d + 2; break;
+      case b: h = (r - g) / d + 4; break;
+      default: break;
+    }
+    h /= 6;
+  }
+
+  return [h * 360, s, l];
+};
+
+// HSL to Hex helper
+const hslToHex = (h, s, l) => {
+  h = ((h % 360) + 360) % 360;
+  s = Math.max(0, Math.min(1, s));
+  l = Math.max(0, Math.min(1, l));
+
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = l - c / 2;
+  let r = 0, g = 0, b = 0;
+
+  if (h < 60) { r = c; g = x; b = 0; }
+  else if (h < 120) { r = x; g = c; b = 0; }
+  else if (h < 180) { r = 0; g = c; b = x; }
+  else if (h < 240) { r = 0; g = x; b = c; }
+  else if (h < 300) { r = x; g = 0; b = c; }
+  else { r = c; g = 0; b = x; }
+
+  const toHex = (n) => {
+    const hex = Math.round((n + m) * 255).toString(16);
+    return hex.length === 1 ? '0' + hex : hex;
+  };
+
+  return `#${toHex(r)}${toHex(g)}${toHex(b)}`.toUpperCase();
+};
+
+// Human-friendly color name identifier
+const getColorNameFromHsl = (h, s, l) => {
+  if (l > 0.90) return '纯净象牙白';
+  if (l < 0.16 || s < 0.08) return '深空玄黑';
+  if (s < 0.18) return l > 0.6 ? '极简暖灰' : '高级冷灰';
+
+  if (h >= 345 || h < 15) return '胭脂绯红';
+  if (h >= 15 && h < 45) return '暖秋焦糖';
+  if (h >= 45 && h < 70) return '琥珀明金';
+  if (h >= 70 && h < 150) return '森系青绿';
+  if (h >= 150 && h < 195) return '薄荷青碧';
+  if (h >= 195 && h < 260) return '极光蔚蓝';
+  if (h >= 260 && h < 310) return '暮色幽紫';
+  return '珊瑚粉黛';
+};
+
+  // iOS Lock Screen Intelligent Palette & Contrast Color Matching Algorithm
   const handleAutoMatchColor = async (customWp) => {
     const targetWp = customWp || wallpaper;
     if (!targetWp) {
@@ -198,52 +265,141 @@ export default function App() {
 
     try {
       const img = await loadImageAsync(targetWp);
-      const tempCanvas = document.createElement('canvas');
-      const tempCtx = tempCanvas.getContext('2d');
-      tempCanvas.width = 60;
-      tempCanvas.height = 60;
+      
+      // 1. Sample Top Text Area (x: 15%~85%, y: 5%~30%)
+      const topCanvas = document.createElement('canvas');
+      topCanvas.width = 64;
+      topCanvas.height = 64;
+      const topCtx = topCanvas.getContext('2d');
+      topCtx.drawImage(
+        img,
+        img.width * 0.15,
+        img.height * 0.05,
+        img.width * 0.70,
+        img.height * 0.25,
+        0, 0, 64, 64
+      );
+      const topImgData = topCtx.getImageData(0, 0, 64, 64).data;
 
-      // Sample specifically from the background region behind the time & date (top 8% to 25%, center 50%)
-      const sampleX = img.width * 0.25;
-      const sampleY = img.height * 0.06;
-      const sampleW = img.width * 0.5;
-      const sampleH = img.height * 0.2;
+      // 2. Sample Overall Image (for global chromatic theme detection)
+      const fullCanvas = document.createElement('canvas');
+      fullCanvas.width = 64;
+      fullCanvas.height = 64;
+      const fullCtx = fullCanvas.getContext('2d');
+      fullCtx.drawImage(img, 0, 0, 64, 64);
+      const fullImgData = fullCtx.getImageData(0, 0, 64, 64).data;
 
-      tempCtx.drawImage(img, sampleX, sampleY, sampleW, sampleH, 0, 0, 60, 60);
+      // 3. Compute Top Text Area Average Luminance and Hue distribution
+      let topLuminanceSum = 0;
+      let topPixelCount = 0;
 
-      const imgData = tempCtx.getImageData(0, 0, 60, 60).data;
-      let r = 0, g = 0, b = 0, total = 0;
+      // 12 Hue Bins (30 degrees each)
+      const hueBins = new Array(12).fill(0);
+      const hueWeights = new Array(12).fill(0);
+      const hueSatSums = new Array(12).fill(0);
 
-      for (let i = 0; i < imgData.length; i += 4) {
-        r += imgData[i];
-        g += imgData[i+1];
-        b += imgData[i+2];
-        total++;
+      const processPixel = (r, g, b, weight = 1.0) => {
+        const [h, s, l] = rgbToHsl(r, g, b);
+
+        // Track chromatic information (pixels with noticeable saturation)
+        if (s > 0.12 && l > 0.12 && l < 0.90) {
+          const binIndex = Math.floor(((h % 360) + 360) % 360 / 30) % 12;
+          const score = s * weight * (1 - Math.abs(l - 0.5));
+          hueBins[binIndex] += score;
+          hueWeights[binIndex] += score;
+          hueSatSums[binIndex] += s * score;
+        }
+      };
+
+      // Process Top Area (Given 2.5x priority weight)
+      for (let i = 0; i < topImgData.length; i += 4) {
+        const r = topImgData[i];
+        const g = topImgData[i + 1];
+        const b = topImgData[i + 2];
+        const lum = (0.299 * r + 0.587 * g + 0.114 * b);
+        topLuminanceSum += lum;
+        topPixelCount++;
+        processPixel(r, g, b, 2.5);
       }
 
-      r = Math.round(r / total);
-      g = Math.round(g / total);
-      b = Math.round(b / total);
+      // Process Full Image
+      for (let i = 0; i < fullImgData.length; i += 4) {
+        const r = fullImgData[i];
+        const g = fullImgData[i + 1];
+        const b = fullImgData[i + 2];
+        processPixel(r, g, b, 1.0);
+      }
 
-      // YIQ Luminosity Formula
-      const brightness = ((r * 299) + (g * 587) + (b * 114)) / 1000;
+      const avgTopLuminance = topLuminanceSum / (topPixelCount || 1);
+
+      // Find Dominant Hue Bin
+      let maxScore = 0;
+      let dominantBin = -1;
+      for (let i = 0; i < 12; i++) {
+        if (hueBins[i] > maxScore) {
+          maxScore = hueBins[i];
+          dominantBin = i;
+        }
+      }
 
       let bestColor = '#FFFFFF';
-      // For light / cream / beige / white backgrounds (like Yamcha / Dragon Ball wallpaper in attachment)
-      if (brightness > 140) {
-        bestColor = '#C26747'; // Elegant warm coffee brown matching attachment
-      } else if (brightness > 85) {
-        bestColor = '#FFFFFF'; // Neutral medium dark backgrounds
-      } else {
-        bestColor = '#FFFFFF'; // Dark backgrounds
+      let chosenH = 0, chosenS = 0, chosenL = 1.0;
+
+      // Has meaningful chromatic color theme
+      const hasChromaticTheme = dominantBin !== -1 && maxScore > 20;
+
+      if (hasChromaticTheme) {
+        chosenH = dominantBin * 30 + 15;
+        const avgSat = hueSatSums[dominantBin] / (hueWeights[dominantBin] || 1);
+        chosenS = Math.max(0.35, Math.min(0.85, avgSat));
       }
 
+      // iOS Rule Set:
+      // Condition 1: Dark Background (Luminance < 115) -> Light/Pastel tint or Crisp White
+      if (avgTopLuminance < 115) {
+        if (hasChromaticTheme && chosenS > 0.3) {
+          // iOS high-key luminous tint
+          chosenL = 0.94;
+          chosenS = Math.min(chosenS * 0.45, 0.35);
+          bestColor = hslToHex(chosenH, chosenS, chosenL);
+        } else {
+          bestColor = '#FFFFFF';
+          chosenL = 1.0; chosenS = 0;
+        }
+      }
+      // Condition 2: Mid-tone Background (115 <= Luminance < 160) -> Contrast Decision
+      else if (avgTopLuminance < 160) {
+        if (hasChromaticTheme) {
+          // If background is cooler/darker midtone, push to high contrast dark rich hue
+          chosenL = 0.24;
+          chosenS = Math.max(0.55, chosenS);
+          bestColor = hslToHex(chosenH, chosenS, chosenL);
+        } else {
+          bestColor = avgTopLuminance > 135 ? '#1C1C1E' : '#FFFFFF';
+          chosenL = avgTopLuminance > 135 ? 0.12 : 1.0;
+        }
+      }
+      // Condition 3: Light Background (Luminance >= 160, e.g. white, cream, sky, light pastel)
+      else {
+        if (hasChromaticTheme) {
+          // Deep, rich, high-contrast chromatic tone matching wallpaper
+          chosenL = 0.26;
+          chosenS = Math.max(0.50, Math.min(0.88, chosenS * 1.1));
+          bestColor = hslToHex(chosenH, chosenS, chosenL);
+        } else {
+          // Neutral light background -> Deep Obsidian Black
+          bestColor = '#1C1C1E';
+          chosenL = 0.12; chosenS = 0;
+        }
+      }
+
+      const colorDesc = getColorNameFromHsl(chosenH, chosenS, chosenL);
       setTextColor(bestColor);
-      showToastMessage(`✨ 颜色已自动匹配 (${bestColor === '#C26747' ? '经典咖啡红褐' : '象牙白'})`, 'success');
+      showToastMessage(`✨ 智能匹配: ${colorDesc} (${bestColor})`, 'success');
     } catch (err) {
       console.error('Analysis error:', err);
-      setTextColor('#C26747');
-      showToastMessage('分析完成，匹配为经典咖啡红褐', 'info');
+      setTextColor('#FFFFFF');
+      showToastMessage('分析失败，默认使用纯白', 'info');
     }
   };
 
