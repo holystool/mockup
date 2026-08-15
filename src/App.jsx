@@ -680,54 +680,57 @@ const getColorNameFromHsl = (h, s, l) => {
       // Shortcut buttons: Official iOS Flashlight & Camera Vector Rendering
       if (showBottomButtons) {
         const btnRadius = cardWidth * 0.085;
-        const btnPadding = cardWidth * 0.080;
+        // Accurate side margin matching real iPhone screenshot (more distance from sides)
+        const btnPadding = cardWidth * 0.108;
         // Positioned cleanly down near bottom corners matching preview
         const btnY = cardY + cardHeight - (cardHeight * 0.052 + btnRadius);
 
-        // Flashlight Button Base Circle
+        // Flashlight Button Base Circle (Increased transparency / glassy)
         const flashX = cardX + btnPadding + btnRadius;
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.20)';
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.arc(flashX, btnY, btnRadius, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
-        // Flashlight Official Vector Icon
+        // Flashlight Official Vector Icon (Matching authentic iOS SF Symbol)
         ctx.save();
         ctx.translate(flashX, btnY);
         const iconScale = (17 / 24) * (btnRadius / 19);
         ctx.scale(iconScale, iconScale);
         ctx.translate(-12, -12); // Center in 24x24 box
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
         
-        // Head
+        // Head Rim
         ctx.beginPath();
-        drawRoundedRectPath(ctx, 7.5, 2, 9, 3.5, 1.5);
+        drawRoundedRectPath(ctx, 7, 1.5, 10, 2.4, 0.8);
         ctx.fill();
         
-        // Handle with toggle switch
+        // Flared Cone & Cylinder Handle
         ctx.beginPath();
-        ctx.moveTo(7.5, 6.5);
-        ctx.lineTo(16.5, 6.5);
-        ctx.lineTo(14.7, 18.2);
-        ctx.quadraticCurveTo(14.5, 20.5, 12, 20.5);
-        ctx.quadraticCurveTo(9.5, 20.5, 9.3, 18.2);
+        ctx.moveTo(7.2, 4.8);
+        ctx.lineTo(16.8, 4.8);
+        ctx.lineTo(15.3, 9.4);
+        ctx.lineTo(15.2, 19.2);
+        ctx.quadraticCurveTo(15.2, 22, 12, 22);
+        ctx.quadraticCurveTo(8.8, 22, 8.8, 19.2);
+        ctx.lineTo(8.7, 9.4);
         ctx.closePath();
         ctx.fill();
 
-        // Center notch cutout
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        // Center notch toggle cutout
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
         ctx.beginPath();
-        drawRoundedRectPath(ctx, 11, 9.5, 2, 4, 1);
+        drawRoundedRectPath(ctx, 10.8, 11.2, 2.4, 4.8, 1.2);
         ctx.fill();
         ctx.restore();
 
-        // Camera Button Base Circle
+        // Camera Button Base Circle (Increased transparency / glassy)
         const camX = cardX + cardWidth - btnPadding - btnRadius;
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.20)';
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.arc(camX, btnY, btnRadius, 0, Math.PI * 2);
@@ -739,7 +742,7 @@ const getColorNameFromHsl = (h, s, l) => {
         ctx.translate(camX, btnY);
         ctx.scale(iconScale, iconScale);
         ctx.translate(-12, -12);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
 
         // Camera Body Path
         ctx.beginPath();
